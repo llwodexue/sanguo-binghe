@@ -37,6 +37,13 @@ function cleanLabel(text: string): string {
   return text.replace(/[\d.]+%?$/g, '').trim()
 }
 
+/** 尝试从合并文本中分离属性名和数值（如 "步兵生命值1078.23%" → ["步兵生命值", "1078.23%"]） */
+function splitMerged(text: string): [string, string] {
+  const m = text.match(/^(.+?)(\d+(?:\.\d+)?%?)$/)
+  if (m) return [m[1].trim(), m[2]]
+  return [text.trim(), '']
+}
+
 /** 按关键词筛选行（匹配第一列内容） */
 function filterByKeys(rows: StructuredRecord[], columns: string[]): StructuredRecord[] {
   if (columns.length === 0) return rows
@@ -121,10 +128,18 @@ export const useRecognitionStore = defineStore('recognition', () => {
       const needRemap = parsed.columns.length === 2
       if (needRemap) {
         const oldKeys = parsed.columns
-        structuredData.value = filtered.map(row => ({
-          '属性': cleanLabel(String(row[oldKeys[0]] ?? '')),
-          '数值': row[oldKeys[1]] ?? ''
-        }))
+        structuredData.value = filtered.map(row => {
+          const rawLabel = String(row[oldKeys[0]] ?? '')
+          const rawValue = String(row[oldKeys[1]] ?? '')
+          if (!rawValue) {
+            const [label, value] = splitMerged(rawLabel)
+            return { '属性': label, '数值': value || '' }
+          }
+          return {
+            '属性': cleanLabel(rawLabel),
+            '数值': rawValue
+          }
+        })
         columns.value = ['属性', '数值']
       } else {
         structuredData.value = filtered
