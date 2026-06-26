@@ -1,0 +1,7 @@
+node_modules
+dist
+.vite
+*.local
+public/models/*.onnx
+public/models/*.txt
+public/ort/
