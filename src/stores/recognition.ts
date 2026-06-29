@@ -7,6 +7,7 @@ import type { PaddleOcrProgressEvent } from 'paddleocr'
 
 /** 需要保留的属性关键词（模糊匹配标签列） */
 const INTERESTED_KEYS = [
+  '步兵攻击',
   '步兵防御',
   '步兵生命',
   '骑兵攻击',
